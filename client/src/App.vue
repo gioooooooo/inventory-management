@@ -269,6 +269,65 @@ body {
   background: #2563eb;
 }
 
+/*
+ * Height of the sticky header. FilterBar.vue reads this for its own sticky
+ * `top` offset, so it stays directly under the header when the header grows
+ * to two rows in narrow windows (see the media query below).
+ */
+:root {
+  --top-nav-height: 70px;
+}
+
+/*
+ * Narrow windows: the single-row header (logo + 7 tabs + language switcher +
+ * profile menu) needs about 1,270px, so below 1,280px it pushed the page into
+ * horizontal scrolling. Here the header becomes a two-row grid: logo,
+ * language switcher and profile menu on row 1, nav tabs on a full-width row 2.
+ * If the tabs still do not fit (very narrow windows or longer translations),
+ * row 2 scrolls horizontally on its own instead of widening the page.
+ * Row heights are fixed so --top-nav-height stays exact.
+ */
+@media (max-width: 1279px) {
+  :root {
+    --top-nav-height: 118px;
+  }
+
+  .nav-container {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-rows: 70px 48px;
+    align-items: center;
+    height: auto;
+  }
+
+  .logo {
+    min-width: 0;
+  }
+
+  .nav-container > .nav-tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    margin: 0;
+    align-self: stretch;
+    align-items: center;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: thin;
+  }
+
+  .nav-tabs a {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+}
+
+/* Very narrow windows: drop the subtitle so row 1 still fits */
+@media (max-width: 720px) {
+  .subtitle {
+    display: none;
+  }
+}
+
 .main-content {
   flex: 1;
   max-width: 1600px;
