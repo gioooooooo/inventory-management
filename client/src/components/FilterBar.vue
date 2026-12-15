@@ -106,7 +106,9 @@ export default {
   border-bottom: 1px solid #e2e8f0;
   padding: 0.75rem 0;
   position: sticky;
-  top: 70px;
+  /* Sits directly under the sticky header; App.vue raises this value when
+     the header wraps to two rows in narrow windows. */
+  top: var(--top-nav-height, 70px);
   z-index: 90;
 }
 
@@ -190,5 +192,16 @@ export default {
 .reset-filters-btn svg {
   width: 18px;
   height: 18px;
+}
+
+/* Narrow windows: the four filters (~970px) overflow below about 1,000px,
+   so let them wrap onto extra rows instead of widening the page. Same
+   breakpoint as the header in App.vue. */
+@media (max-width: 1279px) {
+  .filters-grid {
+    flex-wrap: wrap;
+    row-gap: 0.5rem;
+    min-width: 0;
+  }
 }
 </style>
