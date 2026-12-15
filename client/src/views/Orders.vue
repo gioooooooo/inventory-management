@@ -5,6 +5,59 @@
       <p>{{ t('orders.description') }}</p>
     </div>
 
+    <!-- Restocking orders have their own loading/error state so a failure here never hides customer orders. -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3 class="card-title">{{ t('orders.submitted.title') }} ({{ restockOrders.length }})</h3>
+          <p class="card-subtitle">{{ t('orders.submitted.description') }}</p>
+        </div>
+      </div>
+      <div v-if="restockLoading" class="loading">{{ t('common.loading') }}</div>
+      <div v-else-if="restockError" class="error">{{ restockError }}</div>
+      <p v-else-if="restockOrders.length === 0" class="empty-note">{{ t('orders.submitted.empty') }}</p>
+      <div v-else class="table-container">
+        <table class="orders-table">
+          <thead>
+            <tr>
+              <th class="col-order-number">{{ t('orders.submitted.table.orderNumber') }}</th>
+              <th class="col-items">{{ t('orders.submitted.table.items') }}</th>
+              <th class="col-status">{{ t('orders.submitted.table.status') }}</th>
+              <th class="col-date">{{ t('orders.submitted.table.orderDate') }}</th>
+              <th class="col-lead">{{ t('orders.submitted.table.leadTime') }}</th>
+              <th class="col-date">{{ t('orders.submitted.table.expectedDelivery') }}</th>
+              <th class="col-value">{{ t('orders.submitted.table.totalCost') }}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="order in restockOrders" :key="order.id">
+              <td class="col-order-number"><strong>{{ order.order_number }}</strong></td>
+              <td class="col-items">
+                <details class="items-details">
+                  <summary class="items-summary">
+                    {{ t('orders.itemsCount', { count: order.items.length }) }}
+                  </summary>
+                  <div class="items-dropdown">
+                    <div v-for="item in order.items" :key="item.item_sku" class="item-entry">
+                      <span class="item-name">{{ translateProductName(item.item_name) }}</span>
+                      <span class="item-meta">{{ t('orders.quantity') }}: {{ item.quantity }} @ {{ formatCurrencyWithDecimals(item.unit_cost, currentCurrency, 2) }}</span>
+                    </div>
+                  </div>
+                </details>
+              </td>
+              <td class="col-status">
+                <span class="badge info">{{ t('status.submitted') }}</span>
+              </td>
+              <td class="col-date">{{ formatDate(order.order_date) }}</td>
+              <td class="col-lead">{{ t('orders.submitted.leadTimeDays', { count: order.lead_time_days }) }}</td>
+              <td class="col-date">{{ formatDate(order.expected_delivery) }}</td>
+              <td class="col-value"><strong>{{ formatCurrency(order.total_cost, currentCurrency) }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
     <div v-if="loading" class="loading">{{ t('common.loading') }}</div>
     <div v-else-if="error" class="error">{{ error }}</div>
     <div v-else>
@@ -83,6 +136,7 @@ import { ref, onMounted, watch, computed } from 'vue'
 import { api } from '../api'
 import { useFilters } from '../composables/useFilters'
 import { useI18n } from '../composables/useI18n'
+import { formatCurrency, formatCurrencyWithDecimals } from '../utils/currency'
 
 export default {
   name: 'Orders',
@@ -124,6 +178,25 @@ export default {
       }
     }
 
+    // Restocking orders (newest first from the API). Loaded once on mount and
+    // deliberately not tied to the FilterBar, which only applies to customer orders.
+    const restockOrders = ref([])
+    const restockLoading = ref(true)
+    const restockError = ref(null)
+
+    const loadRestockOrders = async () => {
+      try {
+        restockLoading.value = true
+        restockError.value = null
+        restockOrders.value = await api.getRestockOrders()
+      } catch (err) {
+        restockError.value = t('orders.submitted.loadFailed')
+        console.error('Failed to load restock orders:', err)
+      } finally {
+        restockLoading.value = false
+      }
+    }
+
     // Watch for filter changes and reload data
     watch([selectedPeriod, selectedLocation, selectedCategory, selectedStatus], () => {
       loadOrders()
@@ -153,10 +226,19 @@ export default {
       })
     }
 
-    onMounted(loadOrders)
+    onMounted(() => {
+      loadOrders()
+      loadRestockOrders()
+    })
 
     return {
       t,
+      currentCurrency,
+      formatCurrency,
+      formatCurrencyWithDecimals,
+      restockOrders,
+      restockLoading,
+      restockError,
       loading,
       error,
       orders,
@@ -201,6 +283,21 @@ export default {
 
 .col-value {
   width: 120px;
+}
+
+.col-lead {
+  width: 110px;
+}
+
+.card-subtitle {
+  margin-top: 0.25rem;
+  font-size: 0.813rem;
+  color: #64748b;
+}
+
+.empty-note {
+  color: #64748b;
+  font-size: 0.875rem;
 }
 
 /* Items details styling */

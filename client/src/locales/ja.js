@@ -6,6 +6,7 @@ export default {
     orders: '注文',
     finance: '財務',
     demandForecast: '需要予測',
+    restocking: '補充発注',
     companyName: '触媒コンポーネンツ',
     subtitle: '在庫管理システム'
   },
@@ -126,6 +127,22 @@ export default {
       status: 'ステータス',
       expectedDelivery: '予定配達日',
       actualDelivery: '実際の配達日'
+    },
+    submitted: {
+      title: '発注済みの注文',
+      description: '補充発注タブから発注された注文',
+      empty: '発注済みの補充注文はまだありません。',
+      leadTimeDays: '{count}日',
+      loadFailed: '発注済みの注文を読み込めませんでした',
+      table: {
+        orderNumber: '注文番号',
+        items: '品目',
+        totalCost: '合計金額',
+        orderDate: '注文日',
+        leadTime: 'リードタイム',
+        expectedDelivery: '予定配達日',
+        status: 'ステータス'
+      }
     }
   },
 
@@ -188,6 +205,39 @@ export default {
     }
   },
 
+  // Restocking
+  restocking: {
+    title: '補充発注',
+    description: '予算を設定し、需要予測の伸びが大きい品目を補充します',
+    budget: '利用可能な予算',
+    budgetHint: '予算の範囲内で、需要の伸びが大きい順に品目を推奨します。',
+    filterNote: '推奨はすべての需要予測に基づきます。上のフィルターはこのページには適用されません。',
+    recommendations: '推奨品目',
+    noRecommendations: 'この予算に収まる品目はありません。予算を増やすか、品目を追加してください。',
+    partial: '一部',
+    totalCost: '注文合計',
+    remaining: '残りの予算',
+    leadTime: '注文のリードタイム',
+    itemsSelected: '注文の品目数',
+    leadTimeDays: '{count}日',
+    placeOrder: '発注する',
+    placing: '発注中...',
+    orderPlaced: '注文 {orderNumber} を発注しました。配達予定は{days}日後です。',
+    viewOrders: '注文で表示',
+    orderFailed: '発注に失敗しました',
+    loadFailed: '需要予測を読み込めませんでした',
+    table: {
+      include: '含める',
+      sku: 'SKU',
+      itemName: '品目名',
+      trend: '傾向',
+      quantity: '数量',
+      unitCost: '単価',
+      lineTotal: '小計',
+      leadTime: 'リードタイム'
+    }
+  },
+
   // Filters
   filters: {
     timePeriod: '期間',
@@ -200,6 +250,7 @@ export default {
 
   // Statuses
   status: {
+    submitted: '発注済み',
     delivered: '配達済み',
     shipped: '出荷済み',
     processing: '処理中',
@@ -302,6 +353,44 @@ export default {
     dueDate: '期限',
     addTask: 'タスクを追加',
     noTasks: 'タスクがありません。上記からタスクを追加してください！'
+  },
+
+  // Purchase Order Modal
+  purchaseOrder: {
+    createTitle: '発注書を作成',
+    viewTitle: '発注書',
+    sku: 'SKU',
+    itemName: '品目',
+    orderId: '注文ID',
+    shortage: '不足数',
+    units: '個',
+    supplierName: '仕入先名',
+    supplierPlaceholder: '仕入先名を入力',
+    supplier: '仕入先',
+    quantity: '数量',
+    quantityHint: '1以上の整数',
+    unitCost: '単価 (USD)',
+    expectedDelivery: '納品予定日',
+    notes: '備考',
+    notesPlaceholder: '仕入先または受入担当への備考',
+    optional: '任意',
+    noNotes: '備考なし',
+    total: '合計',
+    poNumber: '発注番号',
+    status: 'ステータス',
+    createdDate: '作成日時',
+    submit: '発注書を作成',
+    submitting: '作成中...',
+    loading: '発注書を読み込み中...',
+    createFailed: '発注書の作成に失敗しました',
+    loadFailed: '発注書の読み込みに失敗しました',
+    statuses: {
+      pending: '保留中',
+      ordered: '発注済み',
+      shipped: '出荷済み',
+      received: '受領済み',
+      cancelled: 'キャンセル'
+    }
   },
 
   // Language
